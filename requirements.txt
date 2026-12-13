@@ -1,0 +1,23 @@
+# Telegram Manager - 依赖清单
+# 安装：py -3 -m pip install -r requirements.txt
+# PySide6-Essentials 为 PySide6 官方核心组件包（含 QtWidgets/QtCore/QtGui），
+# 本软件仅用到核心组件；如已安装完整版 PySide6 亦可正常运行。
+PySide6-Essentials>=6.8,<7
+Telethon>=1.36,<2
+pyinstaller>=6.10
+
+# 代理支持（设置页可配置 SOCKS5/SOCKS4/HTTP 代理连接 Telegram）
+python-socks[asyncio]>=2.4
+
+# HTTPS 根证书（远程更新用，避免精简版 Windows 根证书缺失导致校验失败）
+certifi>=2024.2.2
+
+# 加密备份：AES-256-GCM + Argon2id（Session 与数据库只以密文导出）
+cryptography>=42
+argon2-cffi>=23.1
+
+# 二维码登录：生成扫码矩阵（不需要 Pillow，由 Qt 直接绘制）
+qrcode>=7.4
+
+# 可选加速库（C 实现 AES，可显著提升 Telethon 加解密速度；无对应平台 wheel 时可跳过）
+# cryptg>=0.4

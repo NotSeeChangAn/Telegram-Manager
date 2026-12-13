@@ -1,0 +1,17 @@
+# 依赖与构建产物
+.venv/
+build/
+dist/
+__pycache__/
+*.pyc
+*.pyo
+
+# 运行数据（账号 Session、数据库、配置、备份、日志）
+data/
+data_dir.txt
+
+# 发布包与本地日志
+*.zip
+*.log
+*.spec.bak
+publish_*.log
