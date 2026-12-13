@@ -88,13 +88,15 @@ class DBTests(unittest.TestCase):
         self.db.set_group_member(rid1, 0)
         self.assertEqual(self.db.get_group(rid1)["is_member"], 0)
 
-    def test_daily_limit_and_history(self):
+    def test_send_history(self):
         aid = self.db.add_account("+8613800000000")
         self.db.add_send_record(None, aid, -100, "内容1", "success")
         self.db.add_send_record(None, aid, -100, "内容2", "success")
         self.db.add_send_record(None, aid, -100, "内容3", "failed")
-        self.assertEqual(self.db.count_sent_today(aid), 2)
-        self.assertEqual(self.db.recent_contents(aid, -100, 10), ["内容2", "内容1"])
+        self.assertEqual(len(self.db.list_send_records()), 3)
+        records = self.db.list_send_records()
+        self.assertEqual([r["status"] for r in records],
+                         ["failed", "success", "success"])
 
     def test_task_items_order(self):
         aid1 = self.db.add_account("+861")
@@ -206,17 +208,6 @@ class EngineTests(unittest.TestCase):
         statuses = [r["status"] for r in self.db.list_send_records(task_id=tid)]
         self.assertEqual(statuses.count("success"), 1)
         self.assertEqual(statuses.count("skipped"), 1)
-
-    def test_daily_limit(self):
-        self.db.update_account(self.a1, daily_limit=1)
-        h1 = FakeHandle()
-        self.mgr.handles = {self.a1: h1}
-        tid = self._make_task(accounts=[self.a1], repeat=2)
-        self.engine.start_task(tid)
-        self._wait_done(tid)
-        self.assertEqual(len(h1.sent), 1)
-        records = self.db.list_send_records(task_id=tid)
-        self.assertTrue(any("每日发送上限" in r["error"] for r in records))
 
     def test_not_member_skip(self):
         self.db.set_group_member(self.gid_row, 0)

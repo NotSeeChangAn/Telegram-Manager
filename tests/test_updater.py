@@ -20,7 +20,7 @@ from app.core import updater
 class VersionTests(unittest.TestCase):
     def test_builtin_repo(self):
         self.assertEqual(updater.builtin_repo(), updater.BUILTIN_REPO)
-        self.assertEqual(updater.builtin_repo(), "NotSeeChangAn/Telegram-hub")
+        self.assertEqual(updater.builtin_repo(), "NotSeeChangAn/Telegram-Manager")
 
     def test_parse(self):
         self.assertEqual(updater.parse_version("v1.2.3"), (1, 2, 3))
@@ -251,7 +251,7 @@ class WebFallbackTests(unittest.TestCase):
         info = updater.check_update("owner/repo", "1.0.0")
         self.assertIsNotNone(info)
         self.assertEqual(info.version, "9.9.9")
-        self.assertEqual(info.asset_name, "TelegramHub_EXE_v9.9.9.zip")
+        self.assertEqual(info.asset_name, "TelegramManager_EXE_v9.9.9.zip")
         self.assertIn("/releases/download/v9.9.9/", info.asset_url)
 
     def test_web_channel_detects_no_update(self):
@@ -303,3 +303,4 @@ class LaunchTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
