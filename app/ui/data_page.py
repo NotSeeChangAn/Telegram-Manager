@@ -381,14 +381,24 @@ class DataPage(QWidget):
         QMessageBox.information(self, "已设置", "数据目录已更改，重启软件后生效。")
 
     def restart_app(self):
+        """延迟重启：先让当前进程退出并释放单实例锁，再由独立进程拉起新窗口。"""
         try:
             if getattr(sys, "frozen", False):
-                cmd = [sys.executable]
+                exe = sys.executable
+                args = ""
             else:
                 root = Path(__file__).resolve().parents[2]
-                cmd = [sys.executable, str(root / "main.py")]
-            subprocess.Popen(cmd, cwd=str(app_dir()), close_fds=True,
-                             creationflags=getattr(subprocess, "DETACHED_PROCESS", 0))
+                exe = sys.executable
+                args = f' "{root / "main.py"}"'
+            cmd = (f"Start-Sleep -Seconds 2; "
+                   f"Start-Process -FilePath '{exe}' -ArgumentList '{args.strip()}' "
+                   f"-WorkingDirectory '{app_dir()}'")
+            subprocess.Popen(
+                ["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", cmd],
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL, close_fds=True,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
         except Exception:  # noqa: BLE001
             pass
         from PySide6.QtWidgets import QApplication
